@@ -38,12 +38,15 @@ const App = (() => {
   }
 
   /* ---------- websocket ---------- */
+  let wsEverConnected = false;
   function connect() {
     const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
     ws = new WebSocket(proto + location.host + '/website');
 
     ws.onopen = () => {
       connected = true;
+      wsEverConnected = true;
+      stopLocalDemo(); // asli server mil gaya, browser wala demo band
       Feedback.push('info', 'Connected to server');
     };
     ws.onmessage = (ev) => {
@@ -55,13 +58,128 @@ const App = (() => {
     };
     ws.onclose = () => {
       connected = false;
-      setStatus('offline');
-      setTimeout(connect, 2000);
+      if (!wsEverConnected) {
+        // Vercel jaise hosting par WebSocket nahi chalta — wahan
+        // dashboard browser ke andar hi demo data bana lega
+        startLocalDemo();
+        setTimeout(connect, 15000); // beech-beech me server check karte raho
+      } else {
+        setStatus('offline');
+        setTimeout(connect, 2000);
+      }
     };
     ws.onerror = () => { try { ws.close(); } catch (e) {} };
   }
 
+  /* ---------- browser wala demo (jab server ka WebSocket na mile) ---------- */
+  let localDemoTimer = null;
+  let localDemoOn = true;
+  const sim = { t0: 0, count: 0, depthSum: 0, best: 0, lowest: 100, lastPeak: false };
+
+  const SCENARIOS = [
+    { name: 'good',    depth: 5.5, rate: 110, roll: 2 },
+    { name: 'shallow', depth: 3.8, rate: 108, roll: 3 },
+    { name: 'deep',    depth: 6.8, rate: 112, roll: 2 },
+    { name: 'slow',    depth: 5.4, rate: 88,  roll: 4 },
+    { name: 'fast',    depth: 5.2, rate: 132, roll: 3 },
+    { name: 'tilted',  depth: 5.5, rate: 110, roll: 18 },
+  ];
+
+  function startLocalDemo() {
+    if (localDemoTimer || !localDemoOn) return;
+    sim.t0 = Date.now();
+    Feedback.push('info', 'Demo mode ON (browser simulation)');
+    localDemoTimer = setInterval(simTick, 50); // 20 Hz, server jaisa hi
+  }
+
+  function stopLocalDemo() {
+    if (localDemoTimer) { clearInterval(localDemoTimer); localDemoTimer = null; }
+  }
+
+  function simTick() {
+    const now = Date.now();
+    const elapsed = (now - sim.t0) / 1000;
+    const sc = SCENARIOS[Math.floor(elapsed / 12) % SCENARIOS.length];
+    const freq = sc.rate / 60;
+    const phase = (elapsed * freq) % 1;
+    // compression ki shape: neeche dabao, phir recoil
+    const shape = Math.pow(Math.max(0, Math.sin(phase * Math.PI)), 1.3);
+    const depth = +(sc.depth * shape).toFixed(2);
+    const rate = Math.round(sc.rate + Math.sin(elapsed * 0.7) * 2);
+    const roll = +(sc.roll + Math.sin(elapsed * 1.3) * 1.5).toFixed(1);
+    const pitch = +(3 + Math.cos(elapsed * 1.1) * 1.5).toFixed(1);
+
+    // peak par compression count + session stats
+    const atPeak = phase > 0.45 && phase < 0.55;
+    if (atPeak && !sim.lastPeak) {
+      sim.count++;
+      sim.depthSum += sc.depth;
+    }
+    sim.lastPeak = atPeak;
+
+    const depthScore = scoreFor(sc.depth, 5, 6, 2.5);
+    const rateScore = scoreFor(rate, 100, 120, 45);
+    const consistency = sc.name === 'good' ? 92 : 68;
+    const score = Math.round(depthScore * 0.45 + rateScore * 0.4 + consistency * 0.15);
+    if (sim.count > 2) {
+      sim.best = Math.max(sim.best, score);
+      sim.lowest = Math.min(sim.lowest, score);
+    }
+
+    onPacket({
+      timestamp: now,
+      mode: 'demo',
+      demoMode: true,
+      esp32Connected: false,
+      raw: { accel: {
+        x: +(Math.sin(elapsed * 6) * 0.08).toFixed(2),
+        y: +(Math.cos(elapsed * 5) * 0.08).toFixed(2),
+        z: +(1 + shape * 1.6 - 0.8).toFixed(2),
+      } },
+      processed: {
+        depth, rate,
+        angle: { roll, pitch },
+        score, depthScore, rateScore, consistencyScore: consistency,
+        feedback: {
+          depth: depthFb(sc.depth),
+          rate: rateFb(rate),
+          hand: Math.abs(roll) > 12
+            ? { status: 'bad', message: 'Haath seedha rakho — tilt zyada hai' }
+            : { status: 'good', message: 'Hand angle sahi hai' },
+        },
+      },
+      session: {
+        duration: Math.floor(elapsed),
+        totalCompressions: sim.count,
+        avgDepth: sim.count ? +(sim.depthSum / sim.count).toFixed(1) : 0,
+        avgRate: rate,
+        bestScore: sim.best,
+        lowestScore: sim.lowest === 100 ? 0 : sim.lowest,
+      },
+    });
+    lastMsg = now;
+  }
+
+  function scoreFor(v, lo, hi, spread) {
+    if (v >= lo && v <= hi) return 100;
+    const d = v < lo ? lo - v : v - hi;
+    return Math.max(0, Math.round(100 - (d / spread) * 100));
+  }
+  function depthFb(d) {
+    if (d < 4.5) return { status: 'bad', message: 'Push harder! Too shallow' };
+    if (d > 6.5) return { status: 'bad', message: 'Too deep! Rib injury risk' };
+    if (d >= 5 && d <= 6) return { status: 'good', message: 'Perfect depth! Aise hi dabao' };
+    return { status: 'warn', message: d < 5 ? 'Thoda aur dabao' : 'Thoda halka dabao' };
+  }
+  function rateFb(r) {
+    if (r < 90) return { status: 'bad', message: 'Bahut slow hai — speed badhao' };
+    if (r > 130) return { status: 'bad', message: 'Bahut fast hai — slow karo' };
+    if (r >= 100 && r <= 120) return { status: 'good', message: 'Perfect rhythm! Keep going!' };
+    return { status: 'warn', message: r < 100 ? 'Thoda speed badhao' : 'Thoda slow karo' };
+  }
+
   function checkLink() {
+    if (localDemoTimer) return; // browser demo chal raha hai, offline mat dikhao
     if (!connected || Date.now() - lastMsg > 2500) setStatus('offline');
   }
 
@@ -226,6 +344,15 @@ const App = (() => {
   }
 
   async function toggleDemo() {
+    // browser wala demo chal raha ho to button wahi on/off karega
+    if (!wsEverConnected) {
+      localDemoOn = !localDemoOn;
+      demoOn = localDemoOn;
+      if (localDemoOn) startLocalDemo(); else { stopLocalDemo(); setStatus('offline'); }
+      paintDemoBtn();
+      Feedback.push('info', demoOn ? 'Demo mode ON' : 'Demo mode OFF');
+      return;
+    }
     const r = await post(demoOn ? '/api/demo/stop' : '/api/demo/start');
     if (r && r.ok) {
       demoOn = r.demoMode;
