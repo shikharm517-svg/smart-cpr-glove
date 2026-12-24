@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — CPR Smart Glove</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-card glass">
+    <h1>🧤 Welcome back</h1>
+    <p class="sub">Login to open the CPR Smart Glove live dashboard.</p>
+
+    <div class="error" id="loginError"></div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" id="loginBtn">Login</button>
+    </form>
+
+    <p class="hint">Demo login: <code>admin</code> / <code>cpr123</code></p>
+    <a class="back-link" href="index.html">← Back to home</a>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+</body>
+</html>
