@@ -17,7 +17,7 @@ const CPRProcessor = require('./cprProcessor');
 const DemoDataGenerator = require('./demoDataGenerator');
 const SessionManager = require('./sessionManager');
 
-const PORT = process.env.PORT || 3000; // Render/Railway apna PORT dete hain, local par 3000
+const PORT = process.env.PORT || 3000; // hosting apna PORT deti hai, local par 3000
 
 const app = express();
 app.use(express.json({ limit: '256kb' }));
