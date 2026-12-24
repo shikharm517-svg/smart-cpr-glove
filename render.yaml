@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: cpr-smart-glove
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    healthCheckPath: /api/status
