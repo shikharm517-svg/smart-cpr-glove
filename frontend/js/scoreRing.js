@@ -14,9 +14,9 @@ const ScoreRing = (() => {
   }
 
   function colorFor(s) {
-    if (s >= 80) return '#00ff88';
-    if (s >= 50) return '#ffc107';
-    return '#ff3366';
+    if (s >= 80) return '#2e9e5b';
+    if (s >= 50) return '#d9930d';
+    return '#d93a4e';
   }
 
   function tick() {
