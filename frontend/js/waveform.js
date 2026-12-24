@@ -43,9 +43,9 @@ const Waveform = (() => {
     ctx.clearRect(0, 0, w, h);
 
     // ideal 5–6 cm band
-    ctx.fillStyle = 'rgba(0, 255, 136, 0.08)';
+    ctx.fillStyle = 'rgba(46, 158, 91, 0.08)';
     ctx.fillRect(0, Y(5), w, Y(6) - Y(5));
-    ctx.strokeStyle = 'rgba(0, 255, 136, 0.35)';
+    ctx.strokeStyle = 'rgba(46, 158, 91, 0.35)';
     ctx.setLineDash([5, 5]);
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, Y(5)); ctx.lineTo(w, Y(5)); ctx.stroke();
@@ -57,7 +57,7 @@ const Waveform = (() => {
     ctx.lineWidth = 1;
     for (let d = 0; d <= MAX_DEPTH; d += 2) {
       ctx.beginPath(); ctx.moveTo(0, Y(d)); ctx.lineTo(w, Y(d)); ctx.stroke();
-      ctx.fillStyle = '#5a6285';
+      ctx.fillStyle = '#a08b74';
       ctx.font = '9px Inter, sans-serif';
       ctx.fillText(d + 'cm', 4, Y(d) - 3);
     }
@@ -66,8 +66,8 @@ const Waveform = (() => {
 
     // gradient fill under line
     const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, 'rgba(0, 212, 255, 0.35)');
-    grad.addColorStop(1, 'rgba(0, 212, 255, 0.02)');
+    grad.addColorStop(0, 'rgba(14, 124, 134, 0.35)');
+    grad.addColorStop(1, 'rgba(14, 124, 134, 0.02)');
 
     ctx.beginPath();
     ctx.moveTo(X(pts[0].t), Y(0));
@@ -79,8 +79,8 @@ const Waveform = (() => {
 
     // line
     const lineGrad = ctx.createLinearGradient(0, 0, w, 0);
-    lineGrad.addColorStop(0, 'rgba(0, 212, 255, 0.4)');
-    lineGrad.addColorStop(1, '#00d4ff');
+    lineGrad.addColorStop(0, 'rgba(14, 124, 134, 0.4)');
+    lineGrad.addColorStop(1, '#0e7c86');
     ctx.beginPath();
     for (let i = 0; i < pts.length; i++) {
       const x = X(pts[i].t), y = Y(pts[i].d);
@@ -88,7 +88,7 @@ const Waveform = (() => {
     }
     ctx.strokeStyle = lineGrad;
     ctx.lineWidth = 2.2;
-    ctx.shadowColor = '#00d4ff';
+    ctx.shadowColor = '#0e7c86';
     ctx.shadowBlur = 8;
     ctx.stroke();
     ctx.shadowBlur = 0;
@@ -97,7 +97,7 @@ const Waveform = (() => {
     const last = pts[pts.length - 1];
     ctx.beginPath();
     ctx.arc(X(last.t), Y(last.d), 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#00d4ff';
+    ctx.fillStyle = '#0e7c86';
     ctx.fill();
   }
 
