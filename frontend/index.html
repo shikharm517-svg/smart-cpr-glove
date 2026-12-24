@@ -3,67 +3,353 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CPR Smart Glove — PULSEMATE | Motion-Based CPR Feedback</title>
+<title>PULSEMATE — A Touch to Revive | Smart CPR Glove</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
 
-<nav class="nav">
-  <div class="brand">🧤 CPR <span>Smart Glove</span></div>
-  <a class="btn btn-ghost" href="login.html">Login</a>
-</nav>
+<!-- ============ nav ============ -->
+<header class="topnav">
+  <a class="logo" href="#">
+    <span class="logo-mark">∿</span>
+    <span class="logo-text">PULSEMATE<small>A TOUCH TO REVIVE</small></span>
+  </a>
+  <nav class="topnav-links">
+    <a href="#overview">Overview</a>
+    <a href="login.html">Live Monitor</a>
+    <a href="#telemetry">Sessions</a>
+    <a href="#capabilities">Analytics</a>
+    <a href="#hardware">Device</a>
+  </nav>
+  <div class="topnav-right">
+    <span class="status-pill"><span class="status-dot"></span>DEMO MODE</span>
+    <a href="#about">About</a>
+  </div>
+</header>
 
-<section class="hero">
+<!-- ============ 1. hero ============ -->
+<section class="hero" id="overview">
   <div>
-    <h1>CPR shouldn't depend on <span class="accent">guesswork.</span></h1>
+    <span class="badge">● SMART CPR GLOVE</span>
+    <h1>CPR shouldn't depend on guesswork.</h1>
     <p>
-      PULSEMATE is a smart CPR feedback glove. An ESP32-S3 + MPU6050 glove
-      tracks compression depth, rate, and hand angle in real time, and the
-      live dashboard coaches you with visual, audio, and vibration feedback —
-      so every compression lands in the AHA target zone.
+      PULSEMATE is a smart CPR feedback glove designed to help users
+      practice rhythm, hand positioning and consistency with immediate
+      feedback.
     </p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="login.html">Open Live Dashboard</a>
-      <a class="btn btn-ghost" href="https://cprglove.vercel.app/" target="_blank" rel="noopener">View Live Demo</a>
+      <a class="btn btn-primary" href="login.html">→ Open Live Monitor</a>
+      <a class="btn btn-ghost" href="#how">Explore the System</a>
+    </div>
+    <div class="system-card glass">
+      <div class="system-head">
+        <b>PULSEMATE SYSTEM</b>
+        <span class="mini-pill">● DEMO SIGNAL</span>
+      </div>
+      <p>ESP32-S3 glove hardware streams motion data over WebSocket for live coaching.</p>
     </div>
   </div>
-  <div class="hero-photo glass">
-    <img src="assets/cpr-glove.jpg" alt="CPR Smart Glove hardware">
+
+  <div class="live-card glass">
+    <div class="live-head">
+      <b>● PULSEMATE LIVE</b>
+      <span><span class="mini-pill green">● LIVE</span> <span class="mini-pill">DEMO SIGNAL</span></span>
+    </div>
+
+    <!-- live heart with ECG line -->
+    <div class="heart-stage">
+      <svg class="ecg-line" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+        <polyline class="ecg-track" points="0,60 600,60" />
+        <polyline class="ecg-pulse" points="0,60 180,60 205,60 220,38 238,88 252,18 268,60 300,60 330,60 345,46 360,60 600,60" />
+      </svg>
+      <div class="heart">❤️</div>
+    </div>
+
+    <div class="live-head params-head">
+      <b>● CPR PARAMETERS</b>
+      <span class="mini-pill">DEMO DATA</span>
+    </div>
+    <div class="params">
+      <div class="param">
+        <span class="param-label">CPR RATE</span>
+        <span class="param-value"><b id="heroRate">112</b> /min</span>
+        <span class="param-sub">Target 100–120</span>
+      </div>
+      <div class="param">
+        <span class="param-label">COMPRESSIONS</span>
+        <span class="param-value"><b id="heroCount">18</b> / 30</span>
+        <span class="param-sub">Cycle 1</span>
+      </div>
+      <div class="param">
+        <span class="param-label">HAND POSITION</span>
+        <span class="param-value good">● GOOD</span>
+        <span class="param-sub">Center Sternum</span>
+      </div>
+      <div class="param">
+        <span class="param-label">MOTION</span>
+        <span class="param-value good">● ACTIVE</span>
+        <span class="param-sub">In Rhythm</span>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="stats">
-  <div class="stat glass"><div class="value">5–6 cm</div><div class="label">Target compression depth</div></div>
-  <div class="stat glass"><div class="value">100–120</div><div class="label">Compressions per minute</div></div>
-  <div class="stat glass"><div class="value">50 Hz</div><div class="label">Sensor streaming rate</div></div>
-  <div class="stat glass"><div class="value">110 BPM</div><div class="label">Built-in metronome</div></div>
+<!-- ============ 2. why it matters ============ -->
+<section class="section" id="why">
+  <p class="eyebrow">WHY IT MATTERS</p>
+  <h2>During CPR, timing matters.</h2>
+  <p class="section-sub">
+    Resuscitation guidelines focus on three critical physical factors that
+    determine effective chest compressions.
+  </p>
+  <div class="cols-3">
+    <div class="col-item">
+      <p class="col-tag">01 · CADENCE</p>
+      <h3>Compression rhythm</h3>
+      <p>Standard guidelines require 100 to 120 compressions per minute. Compressing too quickly or slowing down causes fatigue and reduces effectiveness.</p>
+    </div>
+    <div class="col-item">
+      <p class="col-tag">02 · ORIENTATION</p>
+      <h3>Hand positioning</h3>
+      <p>Off-axis palm tilt causes force to push sideways rather than directly downward onto the chest, reducing compression quality.</p>
+    </div>
+    <div class="col-item">
+      <p class="col-tag">03 · ENDURANCE</p>
+      <h3>Consistency over time</h3>
+      <p>Rescuers often experience fatigue within two minutes. Continuous pacing feedback helps maintain consistent compression rhythm throughout practice.</p>
+    </div>
+  </div>
 </section>
 
-<section class="features">
-  <div class="feature glass">
-    <h3>📏 Depth &amp; Rate Gauges</h3>
-    <p>Live gauges with AHA color zones — green means your compressions are exactly where guidelines want them.</p>
-  </div>
-  <div class="feature glass">
-    <h3>✋ Hand Position Tracking</h3>
-    <p>Roll/pitch sensing catches off-axis tilt, so force goes straight down into the chest, not sideways.</p>
-  </div>
-  <div class="feature glass">
-    <h3>🔊 Multi-Sensory Feedback</h3>
-    <p>Light, sound, and vibration cues on the glove itself — stay in rhythm without looking at a screen.</p>
-  </div>
-  <div class="feature glass">
-    <h3>📊 Session Review</h3>
-    <p>Every practice session is scored: count, averages, best and lowest quality, and consistency over time.</p>
+<!-- ============ 3. how it works ============ -->
+<section class="section" id="how">
+  <p class="eyebrow">SYSTEM WORKFLOW</p>
+  <h2>How it works</h2>
+  <p class="section-sub">
+    A continuous real-time loop capturing physical compression mechanics and
+    translating them into immediate cues.
+  </p>
+  <div class="cols-3">
+    <div class="col-item plain">
+      <span class="step-pill">01&nbsp; SENSE</span>
+      <h3>Motion Capture</h3>
+      <p>The glove captures motion data through onboard sensors, tracking movement rhythm and palm angle during compressions.</p>
+    </div>
+    <div class="col-item plain">
+      <span class="step-pill">02&nbsp; INTERPRET</span>
+      <h3>Instant Processing</h3>
+      <p>The system processes movement to estimate CPR rhythm and positioning directly on the device with zero perceivable delay.</p>
+    </div>
+    <div class="col-item plain">
+      <span class="step-pill">03&nbsp; FEEDBACK</span>
+      <h3>Multi-Sensory Cues</h3>
+      <p>The user receives immediate visual, audio and vibration feedback to stay locked onto target CPR guidelines.</p>
+    </div>
   </div>
 </section>
 
-<footer class="footer">
-  CPR Smart Glove (PULSEMATE / SANJEEVANI) — a motion-based CPR feedback prototype.
-  Not a replacement for certified CPR training or medical equipment.
+<!-- ============ 4. telemetry preview ============ -->
+<section class="section" id="telemetry">
+  <p class="eyebrow">TELEMETRY INTERFACE</p>
+  <h2>See every compression as it happens.</h2>
+  <p class="section-sub">
+    A dedicated clinical dashboard providing actionable rate, orientation, and
+    motion indicators without distraction.
+  </p>
+
+  <div class="monitor glass">
+    <div class="live-head">
+      <b>● LIVE MONITOR PREVIEW <span class="muted-sep">|&nbsp; PULSEMATE-01</span></b>
+      <span><span class="mini-pill">● DEMO</span> <span class="mini-pill">DEMO SIGNAL</span></span>
+    </div>
+    <div class="monitor-grid">
+      <div class="monitor-cell">
+        <span class="param-label">CPR RATE <em>∿ IN RHYTHM</em></span>
+        <span class="monitor-value"><b id="monRate">112</b> /min</span>
+        <span class="param-sub">Target: 100–120 Target</span>
+      </div>
+      <div class="monitor-cell">
+        <span class="param-label">COMPRESSIONS <em>🛡 CYCLE 1</em></span>
+        <span class="monitor-value"><b id="monCount">0</b> / 30</span>
+      </div>
+      <div class="monitor-cell">
+        <span class="param-label">HAND TILT <em>◎ ALIGNED</em></span>
+        <span class="monitor-value"><b id="monTilt">0.0</b>°</span>
+      </div>
+      <div class="monitor-cell">
+        <span class="param-label">PEAK ACCEL <em>✦ DYNAMIC</em></span>
+        <span class="monitor-value"><b id="monAccel">1.00</b> g</span>
+      </div>
+    </div>
+    <div class="motion-box">
+      <div class="live-head">
+        <b>● LIVE MOTION <span class="muted-sep">|&nbsp; MPU6050 ACCELERATION</span></b>
+        <span class="motion-nums">Current: <b id="motionCur">1.00 g</b> &nbsp;|&nbsp; Peak: <b id="motionPeak">1.00 g</b></span>
+      </div>
+      <canvas id="motionCanvas" height="120"></canvas>
+      <div class="motion-axis"><span>-2.5s</span><span>-1.5s</span><span>-0.5s</span><span>NOW (LIVE BUFFER)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. core capabilities ============ -->
+<section class="section" id="capabilities">
+  <p class="eyebrow">CORE CAPABILITIES</p>
+  <h2>Built around the moments that matter.</h2>
+  <p class="section-sub">
+    Engineered specifically to help rescuers master the core physical
+    fundamentals of CPR.
+  </p>
+  <div class="cols-4">
+    <div class="cap-card glass">
+      <span class="cap-icon">∿</span>
+      <h3>CPR Rhythm</h3>
+      <p>Monitor compression cadence in real time to prevent pace drift during extended practice.</p>
+    </div>
+    <div class="cap-card glass">
+      <span class="cap-icon">◎</span>
+      <h3>Hand Position</h3>
+      <p>Track glove orientation and tilt to ensure downward compressions remain properly aligned.</p>
+    </div>
+    <div class="cap-card glass">
+      <span class="cap-icon">✦</span>
+      <h3>Immediate Feedback</h3>
+      <p>Visual, audio and vibration feedback provide tactile and audible cues without having to look away.</p>
+    </div>
+    <div class="cap-card glass">
+      <span class="cap-icon">▥</span>
+      <h3>Session Review</h3>
+      <p>Understand overall practice performance and consistency after each session.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. hardware architecture ============ -->
+<section class="section" id="hardware">
+  <p class="eyebrow">HARDWARE ARCHITECTURE</p>
+  <h2>A small system built for real-time feedback.</h2>
+  <p class="section-sub">
+    Compact on-device compute integrating motion sensing with synchronized
+    light, sound, and tactile feedback.
+  </p>
+  <div class="arch glass">
+    <div class="arch-card">
+      <span class="step-pill">SENSE</span>
+      <h3>MPU6050</h3>
+      <p>Captures hand motion and tilt angle during chest compressions.</p>
+      <span class="arch-foot">Motion Sensor</span>
+    </div>
+    <span class="arch-arrow">→</span>
+    <div class="arch-card dark">
+      <span class="step-pill dark-pill">PROCESS</span>
+      <h3>ESP32-S3</h3>
+      <p>Processes motion on-device to calculate compression rhythm and positioning.</p>
+      <span class="arch-foot">On-Device Controller</span>
+    </div>
+    <span class="arch-arrow">→</span>
+    <div class="arch-card">
+      <span class="step-pill">FEEDBACK</span>
+      <h3>Instant Feedback</h3>
+      <p>• <b>Light:</b> Visual pacing cues<br>
+         • <b>Sound:</b> Rhythm metronome<br>
+         • <b>Vibration:</b> Tactile guidance</p>
+      <span class="arch-foot">Light · Sound · Vibration</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. disclaimer + cta + footer ============ -->
+<section class="section" id="about">
+  <div class="disclaimer glass">
+    <span class="disclaimer-icon">ⓘ</span>
+    <div>
+      <b>Designed as a motion-based CPR feedback prototype.</b>
+      <p>PULSEMATE uses motion sensing to provide feedback on CPR rhythm and positioning. It is not intended to replace certified CPR training, clinical equipment, or medical-grade measurement.</p>
+    </div>
+  </div>
+
+  <div class="cta glass">
+    <h2>Practice with feedback. Improve with evidence.</h2>
+    <p>Open the live monitor or inspect the device configuration.</p>
+    <div class="hero-actions center">
+      <a class="btn btn-primary" href="login.html">→ Open Live Monitor</a>
+      <a class="btn btn-ghost" href="#how">Explore the System</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>
+    <b>PULSEMATE</b>
+    <span>A Touch to Revive</span>
+  </div>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="login.html">Live Monitor</a>
+    <a href="#telemetry">Sessions</a>
+    <a href="#capabilities">Analytics</a>
+    <a href="#hardware">Device</a>
+    <a href="#about">About</a>
+  </nav>
 </footer>
 
+<script>
+// Hero + monitor ke numbers ko live feel dene ke liye chhota demo loop
+(function () {
+  var count = 18, monCount = 0, peak = 1.0;
+  var buf = new Array(150).fill(1.0);
+  var canvas = document.getElementById('motionCanvas');
+  var ctx = canvas.getContext('2d');
+
+  function drawMotion() {
+    var w = canvas.clientWidth, h = 120;
+    if (canvas.width !== w) canvas.width = w;
+    ctx.clearRect(0, 0, w, h);
+    // dashed guide lines (4g / 6g wali feeling)
+    ctx.strokeStyle = 'rgba(120,90,60,0.25)';
+    ctx.setLineDash([5, 5]);
+    [0.25, 0.5].forEach(function (f) {
+      ctx.beginPath(); ctx.moveTo(0, h * f); ctx.lineTo(w, h * f); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    // accel line
+    ctx.beginPath();
+    buf.forEach(function (v, i) {
+      var x = (i / (buf.length - 1)) * w;
+      var y = h - ((v - 0.4) / 2.6) * h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#14532d';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  setInterval(function () {
+    var t = Date.now() / 1000;
+    var rate = Math.round(111 + Math.sin(t * 0.6) * 2);
+    var accel = 1 + Math.abs(Math.sin(t * Math.PI * 1.85)) * 1.1;
+    peak = Math.max(peak * 0.995, accel);
+    buf.push(accel); buf.shift();
+
+    document.getElementById('heroRate').textContent = rate;
+    document.getElementById('monRate').textContent = rate;
+    document.getElementById('monTilt').textContent = (Math.sin(t * 0.9) * 1.8).toFixed(1);
+    document.getElementById('monAccel').textContent = accel.toFixed(2);
+    document.getElementById('motionCur').textContent = accel.toFixed(2) + ' g';
+    document.getElementById('motionPeak').textContent = peak.toFixed(2) + ' g';
+    drawMotion();
+  }, 90);
+
+  // har compression par count badhao (110/min ke hisaab se)
+  setInterval(function () {
+    count = count >= 30 ? 0 : count + 1;
+    monCount = monCount >= 30 ? 0 : monCount + 1;
+    document.getElementById('heroCount').textContent = count;
+    document.getElementById('monCount').textContent = monCount;
+  }, 545);
+})();
+</script>
 </body>
 </html>
