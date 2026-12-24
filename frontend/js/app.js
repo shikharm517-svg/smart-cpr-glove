@@ -152,7 +152,7 @@ const App = (() => {
     const Y = (v) => h - ((v - min) / (max - min)) * h;
     ctx.strokeStyle = 'rgba(255,255,255,0.12)';
     ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(w, Y(0)); ctx.stroke();
-    const colors = { x: '#00d4ff', y: '#00ff88', z: '#ffc107' };
+    const colors = { x: '#0e7c86', y: '#2e9e5b', z: '#d9930d' };
     ctx.beginPath();
     data.forEach((v, i) => {
       const x = (i / (SPARK_N - 1)) * w;
