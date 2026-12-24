@@ -1,221 +1,220 @@
-# 🧤 CPR Smart Glove — Live Dashboard
+<div align="center">
 
-![Node.js](https://img.shields.io/badge/Node.js-18%2B-green)
-![Express](https://img.shields.io/badge/Express-4.x-lightgrey)
-![ESP32-S3](https://img.shields.io/badge/ESP32--S3-MPU6050-blue)
-![WebSocket](https://img.shields.io/badge/WebSocket-50Hz-orange)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+<h1 align="center">🫀 PULSEMATE: Smart CPR Glove</h1>
 
-![CPR Smart Glove hardware](assets/cpr-glove.jpg)
+<h3 align="center">SANJEEVANI · <em>A Touch to Revive</em></h3>
 
-**Live demo:** https://cprglove.vercel.app/
+<p align="center">
+A wearable glove and live web dashboard that help people <b>practise CPR with the right depth and rhythm</b>.
+</p>
 
-A real-time CPR training system (PULSEMATE / SANJEEVANI). An ESP32-S3 glove
-with an MPU6050 IMU streams accelerometer + gyroscope data to a Node.js
-server, which converts the raw motion into CPR metrics — compression
-**depth**, **rate**, hand **angle**, and an overall **quality score** — and
-pushes them to a live web dashboard with gauges, an animated hand, a
-waveform, session stats, and coaching feedback.
+<p align="center">
+<a href="https://smart-cpr-glove.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-Open-e63946?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo"></a>
+</p>
 
-No glove handy? A built-in **demo mode** generates realistic CPR data
-(good, shallow, deep, slow, fast, tilted) so the dashboard works standalone.
+<p align="center">
+<img src="https://img.shields.io/badge/License-MIT-green" alt="License">
+<img src="https://img.shields.io/badge/Firmware-ESP32-red?logo=espressif&logoColor=white" alt="ESP32">
+<img src="https://img.shields.io/badge/Backend-Node.js-339933?logo=nodedotjs&logoColor=white" alt="Node.js">
+<img src="https://img.shields.io/badge/Frontend-Vanilla_JS-f7df1e?logo=javascript&logoColor=black" alt="JavaScript">
+<img src="https://img.shields.io/badge/IoT-MQTT-660066?logo=mqtt&logoColor=white" alt="MQTT">
+<img src="https://img.shields.io/badge/Status-Student_Prototype-blue" alt="Status">
+</p>
 
-> New to the codebase? Read [`CODE_BREAKDOWN.md`](CODE_BREAKDOWN.md) — a
-> file-by-file explanation of how everything works.
+<img src="assets/website.png" alt="PULSEMATE live website" width="850">
 
-## Table of Contents
+<br>
+<br>
 
-- [Features](#features)
-- [Hardware — What's in the Glove](#hardware--whats-in-the-glove)
-- [How It Works](#how-it-works)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Quick Start (Local)](#quick-start-local)
-- [Connecting the Real Glove](#connecting-the-real-glove)
-- [API Endpoints](#api-endpoints)
-- [Deployment](#deployment)
-- [CPR Reference (AHA Guidelines)](#cpr-reference-aha-guidelines)
-- [Troubleshooting](#troubleshooting)
-- [Roadmap](#roadmap)
-- [License](#license)
+<img src="assets/cpr-glove.jpg" alt="PULSEMATE smart CPR glove hardware" width="520">
 
-## Features
+<p align="center"><em>The live website (top) and the glove hardware (above).</em></p>
 
-- **Depth & rate gauges** with AHA guideline color zones
-  (depth 5–6 cm, rate 100–120 compressions/min)
-- **Animated hand** — moves with compression depth, tilts with roll/pitch,
-  turns red on a bad angle
-- **Live waveform** — last 15 s of depth with the 5–6 cm ideal band
-- **Raw accelerometer sparklines** (X / Y / Z)
-- **CPR quality score ring** with depth / rate / consistency breakdown
-- **Session tracking** — duration, compression count, averages,
-  best & lowest score, end-of-session summary
-- **Live feedback feed** — coaching messages while you compress
-- **110 BPM metronome** — audio beep + screen-edge pulse
-- **Settings** — ESP32 IP, dashboard update rate (10–50 Hz), sound toggle
-- **Demo mode** — realistic simulated CPR, auto-disabled when the real
-  glove connects
+</div>
 
-## Hardware — What's in the Glove
+---
 
-| Component | Role |
+## 📑 Table of Contents
+
+| # | Section | What's inside |
+|---|---|---|
+| 1 | [🌐 Live Website](#-live-website) | Live link and demo login |
+| 2 | [📂 Project Structure](#-project-structure) | How the folders are organised |
+| 3 | [🔄 Flow of Data](#-flow-of-data) | Glove → MQTT → dashboard, with diagram |
+| 4 | [🚨 The Problem](#-the-problem) | Why CPR quality matters (AHA targets) |
+| 5 | [✨ Features](#-features) | Everything the dashboard can do |
+| 6 | [🔧 Hardware](#-hardware) | Components used in the glove |
+| 7 | [🛠️ Tech Stack](#-tech-stack) | Languages, frameworks and tools |
+| 8 | [🏁 Getting Started](#-getting-started) | Run it locally and set up the glove |
+| 9 | [🔌 API Endpoints](#-api-endpoints) | Backend routes at a glance |
+| 10 | [🗺️ Roadmap](#-roadmap) | What's coming next |
+| 11 | [⚠️ Disclaimer](#-disclaimer) | Prototype, not a medical device |
+| 12 | [📄 License and Author](#-license-and-author) | MIT License, Shikhar Mishra |
+
+## 🌐 Live Website
+
+**👉 https://smart-cpr-glove.vercel.app**
+
+| Username | Password |
 |---|---|
-| ESP32-S3 | On-glove controller — reads sensors, streams data over WiFi/WebSocket |
-| MPU6050 | Accelerometer + gyroscope — hand motion, depth, tilt angle |
-| Flex sensors × 5 | One on each finger — finger bend / grip detection |
-| Buzzer | Audio feedback + rhythm metronome |
-| LED indicator | Visual status / pacing cues |
-| Vibration motor | Tactile feedback without looking at a screen |
-| Li-ion battery pack | Wrist-mounted power with velcro strap |
-| Fingerless glove + enclosure | Base glove with the "CPR ASSIST" control box |
+| `admin` | `cpr123` |
 
-## How It Works
+> No glove? No problem. The dashboard runs in **demo mode** with simulated data. Connect the glove and the same dashboard switches to **live data** automatically.
 
-```
-ESP32 glove (MPU6050)                Node.js server                  Browser
-─────────────────────                ──────────────                  ───────
-accel + gyro @ 50 Hz  ──WebSocket──▶ cprProcessor: depth (leaky
-or HTTP POST                         double integration), CPM,
-                                     roll/pitch, scoring
-                                            │
-                                     session manager
-                                            │
-                                     WebSocket @ 20 Hz  ──────────▶ live dashboard
+## 📂 Project Structure
+
+```text
+smart-cpr-glove/
+├── api/          # Vercel serverless entry
+├── assets/       # Glove photo and website screenshot
+├── backend/      # Express + WebSocket + CPR processing
+├── esp32/        # Glove firmware (Arduino sketch)
+├── frontend/     # Landing page, login, dashboard
+│   ├── assets/
+│   ├── css/
+│   └── js/
+├── LICENSE
+└── README.md
 ```
 
-- Depth is estimated by leaky double integration of vertical acceleration
-  with drift control; compressions are counted by peak detection; rate uses
-  a 60-second timestamp window; hand angle uses a complementary filter.
+## 🔄 Flow of Data
 
-## Tech Stack
+| Step | What happens |
+|---|---|
+| 1️⃣ **Sense** | The **MPU6050** measures hand motion 50 times per second |
+| 2️⃣ **Send** | The **ESP32** sends readings over WiFi using **MQTT** (or to a local Node.js server over **WebSocket**) |
+| 3️⃣ **Process** | The **dashboard** estimates depth (double integration with drift control), rate, tilt (complementary filter) and a quality score |
+| 4️⃣ **Feedback** | The **rescuer** sees the results and corrects their technique instantly |
 
-| Layer    | Tech                                            |
-|----------|-------------------------------------------------|
-| Firmware | ESP32 + MPU6050 (Arduino, arduinoWebSockets)    |
-| Backend  | Node.js, Express, `ws` (WebSocket)              |
-| Frontend | Vanilla HTML/CSS/JS, Canvas waveform, SVG hand  |
-| Hosting  | Render (free tier) via `render.yaml` blueprint  |
-
-## Project Structure
-
-```
-cpr-smart-glove/
-├── backend/
-│   ├── index.js             # Express + WebSocket server
-│   ├── cprProcessor.js      # raw IMU → depth, CPM, angles, scores
-│   ├── demoDataGenerator.js # realistic simulated CPR data
-│   ├── sessionManager.js    # session start/stop/stats
-│   └── package.json
-├── frontend/
-│   ├── index.html           # landing page
-│   ├── login.html           # login page
-│   ├── dashboard.html       # live CPR dashboard (login required)
-│   ├── css/                 # style.css (dashboard), pages.css (landing/login)
-│   ├── js/                  # auth, app, gauges, waveform, handAnimation,
-│   │                        # scoreRing, session, feedback
-│   └── assets/              # hand.svg, cpr-glove.jpg
-├── esp32/
-│   ├── cpr-glove-firmware.ino  # MPU6050 → WebSocket streamer
-│   └── README.md               # wiring + flashing guide
-├── assets/
-│   └── cpr-glove.jpg        # hardware photo
-├── render.yaml              # one-click Render deployment
-├── CODE_BREAKDOWN.md        # file-by-file code explanation
-└── DEPLOY.md                # deployment steps
+```mermaid
+flowchart LR
+    subgraph Glove["🧤 Smart Glove"]
+        M[MPU6050<br/>Motion sensor] -- I2C --> E[ESP32]
+    end
+    E -- "MQTT over WiFi" --> B((Public MQTT<br/>broker))
+    B -- "MQTT over<br/>secure WebSocket" --> D[🖥️ Web dashboard<br/>processing in browser]
+    E -. "WebSocket<br/>(local mode)" .-> N[Node.js + Express<br/>server]
+    N -.-> L[🖥️ Local dashboard]
+    V[▲ Vercel] -- hosts --> D
 ```
 
-## Quick Start (Local)
+## 🚨 The Problem
 
-**Prerequisite:** [Node.js](https://nodejs.org) (LTS).
+In cardiac arrest, every minute matters. CPR keeps blood moving, but only if it is done well. The American Heart Association (AHA) recommends for adults:
+
+| Measure | Target |
+|---|---|
+| 📏 Compression depth | **5–6 cm** |
+| ⏱️ Compression rate | **100–120 per minute** |
+
+It is hard to judge either one by feel, especially during practice without a trainer. PULSEMATE turns hand motion into feedback you can act on.
+
+## ✨ Features
+
+| Feature | What it does |
+|---|---|
+| 📊 **Live gauges** | Compression depth and rate, updated in real time |
+| 📐 **Hand tilt angle** | Helps keep the hands straight and aligned |
+| 🌊 **Real-time waveform** | Every compression drawn as it happens |
+| 🎯 **Quality score** | Performance compared with AHA targets |
+| ✋ **Animated hand** | Follows your hand motion on screen |
+| 🎵 **110 BPM metronome** | Beep and screen pulse to hold the rhythm |
+| 💬 **Feedback messages** | Instant coaching like "Push harder!" or "Perfect depth!" |
+| 📈 **Session statistics** | Count, averages, best and lowest score |
+| 🌐 **Remote data over MQTT** | Glove data reaches the live site from anywhere, no laptop needed |
+| 🧪 **Demo mode** | Simulated data when the glove is off |
+
+## 🔧 Hardware
+
+| Component | Purpose | Status |
+|---|---|---|
+| ESP32 | Main controller with WiFi | ✅ In firmware |
+| MPU6050 | Accelerometer and gyroscope (I2C: SDA 21, SCL 22) | ✅ In firmware |
+| 5 × flex sensors | Finger bend detection | 🔜 Planned in software |
+| Buzzer | Sound feedback and metronome | 🔜 Planned in firmware |
+| LED | Visual pacing cues | 🔜 Planned in firmware |
+| Vibration motor | Tactile feedback | 🔜 Planned in firmware |
+| Wrist battery pack | Portable power | 🧤 Hardware |
+| Fingerless glove | Holds the electronics | 🧤 Hardware |
+
+*Today, rhythm and quality feedback comes from the dashboard. The onboard LED blinks while data is streaming.*
+
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | HTML, CSS, vanilla JavaScript, Canvas, SVG, MQTT.js |
+| Backend (local mode) | Node.js, Express, WebSocket (`ws`) |
+| Firmware | Arduino C++, Adafruit MPU6050, PubSubClient, arduinoWebSockets |
+| Hosting | Vercel (frontend and serverless API), GitHub |
+
+## 🏁 Getting Started
+
+### Run locally
 
 ```bash
-cd backend
+git clone https://github.com/shikharm517-svg/smart-cpr-glove.git
+cd smart-cpr-glove/backend
 npm install
-node index.js
+npm start
 ```
 
-Open **http://localhost:3000** — you'll land on the home page. Click
-**Open Live Dashboard**, login with the demo credentials
-(**`admin` / `cpr123`**), and the dashboard opens. Demo mode is ON by
-default, so it's live immediately with simulated CPR data.
+Open **http://localhost:3000** and log in with the demo account.
 
-> Change the login by setting `ADMIN_USER` / `ADMIN_PASS` environment
-> variables before starting the backend.
+### Set up the glove
 
-## Connecting the Real Glove
+1. Wire the MPU6050: `VCC → 3V3`, `GND → GND`, `SDA → GPIO 21`, `SCL → GPIO 22`.
+2. In the Arduino IDE, install these libraries:
+   - Adafruit MPU6050
+   - Adafruit Unified Sensor
+   - PubSubClient
+   - arduinoWebSockets
+3. Open `esp32/cpr-glove-firmware.ino` and set `WIFI_SSID` and `WIFI_PASSWORD`. For local mode, also set `SERVER_IP` to your laptop's IP.
+4. Select **ESP32 Dev Module** and upload.
+5. Open the dashboard. Live data appears once the glove connects.
 
-1. Flash the ESP32 with `esp32/cpr-glove-firmware.ino`
-   (see [`esp32/README.md`](esp32/README.md) for wiring and libraries).
-2. Put the ESP32 and the server machine on the **same WiFi**.
-3. The glove streams JSON to the server — WebSocket (primary) or HTTP:
+> ⚠️ The public MQTT broker is meant for demos. Anyone who knows the topic can read or publish data, so do not send personal information.
 
-   ```json
-   { "accel": {"x": 0.12, "y": -0.05, "z": 0.98},
-     "gyro":  {"x": 15.2, "y": -8.1,  "z": 1.3} }
-   ```
-   (accel in g, gyro in deg/s)
+## 🔌 API Endpoints
 
-   - WebSocket: `ws://<server-ip>:3000/esp32`
-   - HTTP: `POST http://<server-ip>:3000/api/sensor-data`
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/login` | Log in and get a token |
+| POST | `/api/logout` | Log out |
+| POST | `/api/sensor-data` | Send sensor readings over HTTP |
+| POST | `/api/demo/start` | Start demo mode |
+| POST | `/api/demo/stop` | Stop demo mode |
+| POST | `/api/session/start` | Start a practice session |
+| POST | `/api/session/stop` | Stop and get a summary |
+| GET | `/api/session/current` | Current session statistics |
+| POST | `/api/reset` | Reset processor and session |
+| POST | `/api/config` | Set broadcast rate (10–50 Hz) |
+| GET | `/api/status` | Server and glove status |
 
-4. When the glove connects, the dashboard flips from **DEMO** to **LIVE**
-   and demo data stops automatically. Hit **START SESSION** to track a
-   training session.
+> On Vercel the API is serverless: WebSocket is not available and server state is not kept reliably. Use local mode for those.
 
-## API Endpoints
+## 🗺️ Roadmap
 
-| Endpoint             | Method | Purpose                                   |
-|----------------------|--------|-------------------------------------------|
-| `/api/sensor-data`   | POST   | ESP32 HTTP input `{accel, gyro}`          |
-| `/api/demo/start`    | POST   | Demo mode ON                              |
-| `/api/demo/stop`     | POST   | Demo mode OFF                             |
-| `/api/session/start` | POST   | Start session + timer                     |
-| `/api/session/stop`  | POST   | End session, returns summary              |
-| `/api/session/current` | GET  | Current session stats                     |
-| `/api/reset`         | POST   | Clear all data                            |
-| `/api/config`        | POST   | `{broadcastHz: 10–50}` dashboard rate     |
-| `/api/login`         | POST   | `{username, password}` → `{token}`        |
-| `/api/logout`        | POST   | Invalidate login token                    |
-| `/api/status`        | GET    | `demoMode`, `esp32Connected`, session     |
+| Planned | Status |
+|---|---|
+| Buzzer, LED and vibration feedback on the glove | 🔜 Next |
+| Flex sensor data on the dashboard | 🔜 Next |
+| Session history | 📋 Planned |
+| Multi-user accounts with secure passwords | 📋 Planned |
+| Validate depth accuracy against a CPR manikin | 📋 Planned |
 
-Dashboard WebSocket: `ws://<host>:3000/website` — each packet contains
-`{timestamp, raw, processed, session, mode, esp32Connected}`.
+## ⚠️ Disclaimer
 
-## Deployment
+This is a **student training prototype, not a medical device**. Depth is an estimate from motion data and has not been clinically validated. Do not rely on it in a real emergency. **Call your local emergency number (112 in India)** and follow certified CPR training.
 
-The project is deploy-ready for [Render](https://render.com) (free tier):
-push this repo to GitHub, create a **Blueprint** from `render.yaml`, and the
-dashboard goes live. The server reads its port from `process.env.PORT`, so
-it also works on Railway, Fly.io, or any Node host. See
-[`DEPLOY.md`](DEPLOY.md) for step-by-step instructions.
+## 📄 License and Author
 
-> Note: on a hosted deployment the ESP32 must reach the public server URL;
-> for local training with the physical glove, running the server on your
-> own laptop (same WiFi) is the simplest setup.
+Released under the [MIT License](LICENSE).
 
-## CPR Reference (AHA Guidelines)
+**Made with ❤️ by Shikhar Mishra** · Second Year Project
 
-- **Depth:** 5–6 cm (2–2.4 in) for adults
-- **Rate:** 100–120 compressions per minute
-- **Hand position:** center of the chest, arms straight, shoulders over hands
+<div align="center">
 
-## Troubleshooting
+⭐ *If this project helped or inspired you, give it a star!*
 
-- **Port 3000 busy?** Another server is already running — stop it first.
-- **Dashboard blank / OFFLINE?** Make sure the server is running, then refresh.
-- **Glove data not coming?** Check same WiFi, then open `/api/status` —
-  `esp32Connected` should be `true`.
-- **`npm install` fails?** Check your internet connection and retry.
-
-## Roadmap
-
-- [ ] Proper user accounts with hashed passwords
-- [ ] Session history saved to a database + progress charts
-- [ ] Flex sensor data on the dashboard (finger bend / grip)
-- [ ] Mobile app view for the dashboard
-- [ ] Instructor mode — watch multiple trainees at once
-
-## License
-
-MIT — see [LICENSE](LICENSE). This is a training prototype; it does not
-replace certified CPR training or medical-grade equipment.
+</div>
