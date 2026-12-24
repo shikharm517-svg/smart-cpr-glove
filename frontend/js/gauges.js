@@ -3,18 +3,18 @@
 const Gauges = (() => {
   const ZONES = {
     depth: [
-      { from: 0, to: 4, color: '#ff3366' },
-      { from: 4, to: 5, color: '#ffc107' },
-      { from: 5, to: 6, color: '#00ff88' },
-      { from: 6, to: 7, color: '#ffc107' },
-      { from: 7, to: 8, color: '#ff3366' },
+      { from: 0, to: 4, color: '#d93a4e' },
+      { from: 4, to: 5, color: '#d9930d' },
+      { from: 5, to: 6, color: '#2e9e5b' },
+      { from: 6, to: 7, color: '#d9930d' },
+      { from: 7, to: 8, color: '#d93a4e' },
     ],
     rate: [
-      { from: 0, to: 80, color: '#ff3366' },
-      { from: 80, to: 100, color: '#ffc107' },
-      { from: 100, to: 120, color: '#00ff88' },
-      { from: 120, to: 140, color: '#ffc107' },
-      { from: 140, to: 160, color: '#ff3366' },
+      { from: 0, to: 80, color: '#d93a4e' },
+      { from: 80, to: 100, color: '#d9930d' },
+      { from: 100, to: 120, color: '#2e9e5b' },
+      { from: 120, to: 140, color: '#d9930d' },
+      { from: 140, to: 160, color: '#d93a4e' },
     ],
   };
 
@@ -65,7 +65,7 @@ const Gauges = (() => {
     ctx.globalAlpha = 1;
 
     // ticks
-    ctx.fillStyle = '#8b93b8';
+    ctx.fillStyle = '#8a7a68';
     ctx.font = '10px Inter, sans-serif';
     ctx.textAlign = 'center';
     for (const t of ticks) {
@@ -83,15 +83,15 @@ const Gauges = (() => {
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + Math.cos(a) * (r - 8), cy + Math.sin(a) * (r - 8));
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = '#3b2f26';
     ctx.lineWidth = 3;
-    ctx.shadowColor = '#ffffff';
+    ctx.shadowColor = '#3b2f26';
     ctx.shadowBlur = 8;
     ctx.stroke();
     ctx.shadowBlur = 0;
     ctx.beginPath();
     ctx.arc(cx, cy, 7, 0, Math.PI * 2);
-    ctx.fillStyle = '#e8ecff';
+    ctx.fillStyle = '#3b2f26';
     ctx.fill();
   }
 
