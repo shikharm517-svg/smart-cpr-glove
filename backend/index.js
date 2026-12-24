@@ -215,7 +215,13 @@ app.get('/api/status', (req, res) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`CPR Smart Glove server running on port ${PORT}`);
-  console.log('Demo mode is ON — open the dashboard and press DEMO MODE anytime.');
-});
+// Vercel par ye file serverless function ki tarah chalti hai, wahan
+// listen nahi karna hota — isliye listen sirf tab jab direct run karo
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`CPR Smart Glove server running on port ${PORT}`);
+    console.log('Demo mode is ON — open the dashboard and press DEMO MODE anytime.');
+  });
+}
+
+module.exports = app;
