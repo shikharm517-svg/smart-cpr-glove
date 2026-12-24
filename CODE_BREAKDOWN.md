@@ -146,8 +146,9 @@ Wiring diagram in text, library list, flashing steps, troubleshooting.
 
 ## Deployment files
 
-- `render.yaml` — Render blueprint: free web service, `npm install` +
-  `node index.js`, health check on `/api/status`.
+- `vercel.json` — Vercel config: `frontend/` ko static site ki tarah
+  serve karta hai aur `/api/*` ko serverless function par bhejta hai.
+- `api/index.js` — Vercel serverless entry, backend Express app ko export karta hai.
 - `DEPLOY.md` — step-by-step deployment instructions.
 - `.gitignore` — keeps `node_modules/`, `.env`, and logs out of git.
 
