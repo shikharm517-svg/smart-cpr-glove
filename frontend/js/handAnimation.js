@@ -15,7 +15,7 @@ const HandViz = (() => {
       const text = await res.text();
       container.innerHTML = text;
     } catch (e) {
-      container.innerHTML = '<p style="color:#8b93b8">Hand visual unavailable</p>';
+      container.innerHTML = '<p style="color:#8a7a68">Hand visual unavailable</p>';
       return;
     }
     svg = container.querySelector('#handSvg');
