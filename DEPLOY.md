@@ -1,20 +1,21 @@
-# CPR Smart Glove — Online Deploy (Render, free)
+# CPR Smart Glove — Online Deploy (Vercel, free)
 
-Dashboard ab deploy-ready hai: server hosting ka `PORT` use karta hai,
-frontend WebSocket bhi same host se connect hota hai (ws/wss auto).
+Website Vercel par live hai: **https://smart-cpr-glove.vercel.app**
 
-## Steps
-1. GitHub par ek naya repo banao (e.g. `cpr-smart-glove`) aur ye poora
-   folder push karo. `node_modules` push nahi hoga (.gitignore me hai).
-2. render.com par free account banao → **New + → Blueprint** →
-   apna GitHub repo select karo. `render.yaml` sab settings khud set kar dega.
-3. **Apply** dabao. 2-3 minute me site live: `https://cpr-smart-glove.onrender.com`
-   (naam alag ho sakta hai, Render jo URL de wahi final hai).
+GitHub repo Vercel se connected hai, isliye `main` branch par jo bhi
+push hoga, website apne aap update ho jayegi. Kuch aur karne ki
+zaroorat nahi.
+
+## Dobara deploy karna ho to
+1. vercel.com par GitHub se login karo (free Hobby plan, card nahi lagta).
+2. **Add New → Project** → `smart-cpr-glove` repo import karo.
+3. Root Directory `./` rakho, Framework Preset **Other** rakho.
+4. **Deploy** dabao — `vercel.json` baaki settings khud sambhal lega.
 
 ## Notes
-- Free plan par site ~15 minute idle ke baad so jaati hai; pehli baar
-  khulne me 30-50 second lag sakte hain. Demo mode online bhi chalega.
-- ESP32 glove ko online server se jodna hai to firmware me server host
-  Render wala domain aur port 443 (wss) karna hoga — local test ke liye
-  purana `ws://<laptop-ip>:3000/esp32` hi rakho.
-- Custom domain baad me Render Settings → Custom Domains se jud jayega.
+- Vercel par WebSocket nahi chalta, isliye glove ka live data MQTT se
+  aata hai (dashboard seedha broker se sunta hai). Glove band ho to
+  dashboard demo mode me chalta hai.
+- Backend API (`/api/*`) serverless function ki tarah chalti hai.
+- Local test ke liye: `cd backend && npm install && npm start`,
+  phir http://localhost:3000 kholo.
