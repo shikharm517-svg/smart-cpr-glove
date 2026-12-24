@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2","ws":"^8.18.0"},"description":"PULSEMATE / SANJEEVANI — CPR Smart Glove (ESP32-S3 + MPU6050) with live web dashboard","name":"smart-cpr-glove","private":true,"scripts":{"start":"node backend/index.js"},"version":"1.0.0"}
