@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPR Smart Glove — Live Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/auth.js"></script>
+<script>requireLogin();</script>
+</head>
+<body>
+<div id="metroFlash"></div>
+
+<header class="topbar glass">
+  <div class="brand">🧤 <span class="glow-text">CPR Smart Glove</span></div>
+  <div class="conn-status"><span id="statusDot" class="dot offline"></span><span id="statusText">OFFLINE</span></div>
+  <div class="clock" id="clock">--:--:--</div>
+  <button id="logoutBtn" onclick="logout()" style="background:transparent;border:1px solid rgba(255,255,255,0.25);color:#e8ecff;padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:600;">Logout</button>
+</header>
+
+<main class="dashboard">
+  <!-- ============ COLUMN 1 : GAUGES ============ -->
+  <section class="col">
+    <div class="card glass">
+      <div class="gauge-wrap">
+        <canvas id="depthGauge"></canvas>
+        <div class="gauge-center"><div class="gauge-value" id="depthValue">0.0<span class="unit">cm</span></div></div>
+      </div>
+      <div class="gauge-label">COMPRESSION DEPTH</div>
+      <div class="gauge-feedback" id="depthFeedback">—</div>
+    </div>
+    <div class="card glass">
+      <div class="gauge-wrap">
+        <canvas id="rateGauge"></canvas>
+        <div class="gauge-center"><div class="gauge-value" id="rateValue">0<span class="unit">CPM</span></div></div>
+      </div>
+      <div class="gauge-label">COMPRESSION RATE</div>
+      <div class="gauge-feedback" id="rateFeedback">—</div>
+    </div>
+  </section>
+
+  <!-- ============ COLUMN 2 : LIVE VISUALS ============ -->
+  <section class="col col-center">
+    <div class="card glass hero-card">
+      <div class="card-title">LIVE HAND TRACKING <span class="live-tag">LIVE</span></div>
+      <div id="handContainer" class="hand-stage"></div>
+      <div class="angle-readout">Roll <span id="rollVal">0.0°</span> &nbsp;·&nbsp; Pitch <span id="pitchVal">0.0°</span></div>
+    </div>
+    <div class="card glass">
+      <div class="card-title">COMPRESSION WAVEFORM <span class="live-tag">LIVE</span></div>
+      <canvas id="waveCanvas" class="wave"></canvas>
+    </div>
+    <div class="card glass">
+      <div class="card-title">RAW ACCELEROMETER</div>
+      <div class="sparks">
+        <div class="spark"><span>X</span><canvas id="sparkX"></canvas></div>
+        <div class="spark"><span>Y</span><canvas id="sparkY"></canvas></div>
+        <div class="spark"><span>Z</span><canvas id="sparkZ"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COLUMN 3 : SCORE & SESSION ============ -->
+  <section class="col">
+    <div class="card glass score-card">
+      <div class="card-title">CPR QUALITY SCORE</div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 160 160" class="ring">
+          <circle cx="80" cy="80" r="70" class="ring-bg"></circle>
+          <circle cx="80" cy="80" r="70" class="ring-fg" id="scoreArc"></circle>
+        </svg>
+        <div class="ring-center"><div id="scoreValue">0</div></div>
+      </div>
+      <div class="score-breakdown">
+        <div class="sb-row"><span>Depth Score</span><b id="depthScoreVal">0</b></div>
+        <div class="sb-row"><span>Rate Score</span><b id="rateScoreVal">0</b></div>
+        <div class="sb-row"><span>Consistency</span><b id="consScoreVal">0</b></div>
+      </div>
+    </div>
+    <div class="card glass">
+      <div class="card-title">SESSION</div>
+      <div class="sess-grid">
+        <div class="sess-item"><span>⏱️ Duration</span><b id="sessDuration">00:00</b></div>
+        <div class="sess-item"><span>🔢 Compressions</span><b id="sessCount">0</b></div>
+        <div class="sess-item"><span>📏 Avg Depth</span><b id="sessAvgDepth">0.0 cm</b></div>
+        <div class="sess-item"><span>💓 Avg Rate</span><b id="sessAvgRate">0 CPM</b></div>
+        <div class="sess-item"><span>📊 Best Score</span><b id="sessBest">0</b></div>
+        <div class="sess-item"><span>📉 Lowest Score</span><b id="sessLowest">0</b></div>
+      </div>
+    </div>
+    <div class="card glass feedback-card">
+      <div class="card-title">LIVE FEEDBACK</div>
+      <div id="feedbackFeed" class="feed"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="bottombar glass">
+  <button id="btnSession" class="btn btn-green">🟢 START SESSION</button>
+  <button id="btnDemo" class="btn btn-blue active">🔵 DEMO MODE: ON</button>
+  <button id="btnReset" class="btn btn-gray">🔄 RESET</button>
+  <button id="btnMetronome" class="btn btn-purple">🎵 METRONOME</button>
+  <button id="btnSettings" class="btn btn-gray">⚙️ SETTINGS</button>
+</footer>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-box glass">
+    <h2>⚙️ Settings</h2>
+    <label>ESP32 IP Address<input id="setEspIp" placeholder="192.168.1.50"></label>
+    <label>WebSocket Port<input id="setEspPort" type="number" value="3000"></label>
+    <label>Update Frequency: <b id="setFreqVal">20 Hz</b><input id="setFreq" type="range" min="10" max="50" value="20"></label>
+    <label class="row"><span>Sound</span><input id="setSound" type="checkbox" checked></label>
+    <div class="modal-actions">
+      <button id="setSave" class="btn btn-green">Save</button>
+      <button id="setClose" class="btn btn-gray">Close</button>
+    </div>
+    <p class="modal-note">ESP32 aur laptop same WiFi pe hon. Glove <b>ws://&lt;server&gt;:3000/esp32</b> ya <b>POST /api/sensor-data</b> se data bhej sakta hai.</p>
+  </div>
+</div>
+
+<script src="js/gauges.js"></script>
+<script src="js/waveform.js"></script>
+<script src="js/handAnimation.js"></script>
+<script src="js/scoreRing.js"></script>
+<script src="js/session.js"></script>
+<script src="js/feedback.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
