@@ -31,6 +31,7 @@ const App = (() => {
     initSparklines();
     startClock();
     connect();
+    connectGloveMqtt(); // asli glove ka data internet se (MQTT)
     setInterval(checkLink, 1000);
     bindControls();
     loadSettings();
@@ -69,6 +70,103 @@ const App = (() => {
       }
     };
     ws.onerror = () => { try { ws.close(); } catch (e) {} };
+  }
+
+  /* ---------- asli glove: MQTT se live data ----------
+     Glove internet par ek MQTT broker ko data bhejta hai, dashboard
+     wahi se sunta hai. Isiliye Vercel wali live website par bhi glove
+     connect karte hi asli data dikhne lagta hai — koi server nahi chahiye.
+     Topic secret jaisa rakha hai taaki koi aur data na bhej paye. */
+  const GLOVE_TOPIC = 'pulsemate/shikharm517/glove7f3a/data';
+  let gloveProcessor = null;
+  let lastGloveMsg = 0;
+  const gloveSession = { t0: 0, depthSum: 0, best: 0, lowest: 100, lastCount: 0 };
+
+  function connectGloveMqtt() {
+    if (typeof mqtt === 'undefined' || typeof CPRProcessor === 'undefined') return;
+    gloveProcessor = new CPRProcessor();
+    // ek broker down ho to dusra try karo
+    const brokers = [
+      'wss://broker.hivemq.com:8884/mqtt',
+      'wss://broker.emqx.io:8084/mqtt',
+    ];
+    let brokerIdx = 0;
+    let client = null;
+    const connectBroker = () => {
+      client = mqtt.connect(brokers[brokerIdx % brokers.length], {
+        protocolVersion: 4,
+        clientId: 'pulsemate-dash-' + Math.random().toString(16).slice(2, 10),
+        reconnectPeriod: 0,
+        connectTimeout: 8000,
+      });
+      client.on('connect', () => client.subscribe(GLOVE_TOPIC));
+      client.on('message', (topic, payload) => {
+        try {
+          const raw = JSON.parse(payload.toString());
+          if (!raw.accel || !raw.gyro) return;
+          onGloveData(raw);
+        } catch (e) { /* ignore */ }
+      });
+      client.on('error', () => { try { client.end(true); } catch (e) {} });
+      client.on('close', () => {
+        brokerIdx++;
+        setTimeout(connectBroker, 3000);
+      });
+    };
+    connectBroker();
+    // glove band ho jaye to 4 sec baad demo wapas
+    setInterval(() => {
+      if (lastGloveMsg && Date.now() - lastGloveMsg > 4000 && !wsEverConnected) {
+        lastGloveMsg = 0;
+        Feedback.push('info', 'Glove disconnect — demo mode wapas ON');
+        startLocalDemo();
+      }
+    }, 1000);
+  }
+
+  function onGloveData(raw) {
+    const now = Date.now();
+    if (!lastGloveMsg) {
+      // glove abhi-abhi connect hua
+      gloveProcessor = new CPRProcessor();
+      gloveSession.t0 = now;
+      gloveSession.depthSum = 0;
+      gloveSession.best = 0;
+      gloveSession.lowest = 100;
+      gloveSession.lastCount = 0;
+      stopLocalDemo();
+      Feedback.push('good', '🧤 Glove connect ho gaya — LIVE data aa raha hai!');
+    }
+    lastGloveMsg = now;
+    lastMsg = now;
+
+    const processed = gloveProcessor.process(raw, now);
+    if (processed.compressionCount > gloveSession.lastCount) {
+      gloveSession.lastCount = processed.compressionCount;
+      gloveSession.depthSum += gloveProcessor.lastPeak;
+    }
+    if (processed.compressionCount > 2 && processed.score > 0) {
+      gloveSession.best = Math.max(gloveSession.best, processed.score);
+      gloveSession.lowest = Math.min(gloveSession.lowest, processed.score);
+    }
+
+    onPacket({
+      timestamp: now,
+      mode: 'live',
+      demoMode: false,
+      esp32Connected: true,
+      raw,
+      processed,
+      session: {
+        duration: Math.floor((now - gloveSession.t0) / 1000),
+        totalCompressions: processed.compressionCount,
+        avgDepth: processed.compressionCount
+          ? +(gloveSession.depthSum / processed.compressionCount).toFixed(1) : 0,
+        avgRate: processed.rate,
+        bestScore: gloveSession.best,
+        lowestScore: gloveSession.lowest === 100 ? 0 : gloveSession.lowest,
+      },
+    });
   }
 
   /* ---------- browser wala demo (jab server ka WebSocket na mile) ---------- */
@@ -180,6 +278,7 @@ const App = (() => {
 
   function checkLink() {
     if (localDemoTimer) return; // browser demo chal raha hai, offline mat dikhao
+    if (lastGloveMsg && Date.now() - lastGloveMsg < 4000) return; // glove live hai
     if (!connected || Date.now() - lastMsg > 2500) setStatus('offline');
   }
 
