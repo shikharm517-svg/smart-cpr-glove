@@ -1,29 +1,29 @@
-/* CPR Smart Glove — landing + login pages (matches dashboard theme) */
+/* CPR Smart Glove — landing + login pages (beige theme, matches dashboard) */
 :root {
-  --bg: #0a0e27;
-  --cyan: #00d4ff;
-  --green: #00ff88;
-  --red: #ff3366;
-  --text: #e8ecff;
-  --muted: #8b93b8;
+  --bg: #f3ead9;
+  --cyan: #0e7c86;
+  --green: #2e9e5b;
+  --red: #d93a4e;
+  --text: #3b2f26;
+  --muted: #8a7a68;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: 'Inter', 'Segoe UI', sans-serif;
   background:
-    radial-gradient(1200px 600px at 15% -10%, rgba(0, 212, 255, 0.10), transparent 60%),
-    radial-gradient(1000px 500px at 90% 110%, rgba(0, 255, 136, 0.07), transparent 60%),
+    radial-gradient(1200px 600px at 15% -10%, rgba(14, 124, 134, 0.10), transparent 60%),
+    radial-gradient(1000px 500px at 90% 110%, rgba(46, 158, 91, 0.07), transparent 60%),
     var(--bg);
   color: var(--text);
   min-height: 100vh;
 }
 .glass {
-  background: rgba(255, 255, 255, 0.045);
+  background: rgba(255, 251, 242, 0.72);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(120, 90, 60, 0.18);
   border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 32px rgba(90, 65, 40, 0.16);
 }
 a { color: var(--cyan); text-decoration: none; }
 
@@ -42,12 +42,12 @@ a { color: var(--cyan); text-decoration: none; }
 .btn:hover { transform: translateY(-2px); }
 .btn-primary {
   background: linear-gradient(135deg, var(--cyan), var(--green));
-  color: #04121f;
-  box-shadow: 0 6px 24px rgba(0, 212, 255, 0.35);
+  color: #fffaf0;
+  box-shadow: 0 6px 24px rgba(14, 124, 134, 0.35);
 }
 .btn-ghost {
   background: transparent; color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(120, 90, 60, 0.35);
 }
 
 /* ---------- landing hero ---------- */
@@ -96,15 +96,15 @@ a { color: var(--cyan); text-decoration: none; }
 .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
 .field input {
   width: 100%; padding: 12px 14px; border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 251, 242, 0.65);
+  border: 1px solid rgba(120, 90, 60, 0.25);
   color: var(--text); font-size: 0.95rem; outline: none;
 }
 .field input:focus { border-color: var(--cyan); }
 .login-card .btn { width: 100%; margin-top: 6px; }
 .error {
-  display: none; background: rgba(255, 51, 102, 0.12);
-  border: 1px solid rgba(255, 51, 102, 0.4); color: #ff8fab;
+  display: none; background: rgba(217, 58, 78, 0.12);
+  border: 1px solid rgba(217, 58, 78, 0.4); color: #b02a3c;
   padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 16px;
 }
 .hint {
