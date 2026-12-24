@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2","ws":"^8.18.0"},"description":"CPR Smart Glove — backend server (Express + WebSocket, dual ESP32 input, demo mode, sessions)","main":"index.js","name":"cpr-glove-server","scripts":{"start":"node index.js"},"version":"1.0.0"}
